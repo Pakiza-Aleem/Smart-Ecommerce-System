@@ -59,10 +59,12 @@ export default function ProductCard({ product }) {
         <p className="product-card-brand">{product.brand}</p>
         <h3 className="product-card-name">{product.name}</h3>
         <p className="product-card-category">{product.category}</p>
-        <div className="product-card-rating">
-          <Star size={14} fill="currentColor" />
-          <span>{(product.rating || 0).toFixed(1)}</span>
-          <span className="muted">({product.numReviews || 0})</span>
+        <div className="product-card-rating product-card-rating--compact">
+          <span className="product-card-rating-value">
+            <Star size={14} fill="currentColor" />
+            <span>{(product.rating || 0).toFixed(1)}</span>
+          </span>
+          <span className="product-card-reviews muted">{product.numReviews || 0} reviews</span>
         </div>
         <div className="product-card-footer">
           <p className="product-price">{formatPKR(product.price)}</p>

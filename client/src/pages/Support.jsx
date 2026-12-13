@@ -2,6 +2,7 @@
 // so every footer "Support" link is a real, working page instead of href="#".
 import { useParams, Link } from 'react-router-dom';
 import { Mail, Phone, Truck, RotateCcw, HelpCircle } from 'lucide-react';
+import BackLink from '../components/BackLink';
 
 const PAGES = {
   contact: {
@@ -61,6 +62,7 @@ export default function Support() {
   return (
     <div className="support-page">
       <div className="support-card card">
+        <BackLink to="/">Back to home</BackLink>
         <Icon size={28} />
         <h1>{page.title}</h1>
         {page.body}

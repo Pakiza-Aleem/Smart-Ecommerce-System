@@ -5,6 +5,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { fetchCart, selectCartTotal, selectCartItems } from '../store/slices/cartSlice';
 import { createOrder } from '../store/slices/orderSlice';
 import { formatPKR } from '../utils/format';
+import BackLink from '../components/BackLink';
 
 export default function Checkout() {
   const navigate = useNavigate();
@@ -36,6 +37,7 @@ export default function Checkout() {
 
   return (
     <div className="checkout-page">
+      <BackLink to="/cart">Back to cart</BackLink>
       <h1>Checkout</h1>
 
       <div className="checkout-layout">

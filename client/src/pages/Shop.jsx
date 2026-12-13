@@ -8,6 +8,7 @@ import SearchBar from '../components/SearchBar';
 import ProductGrid from '../components/ProductGrid';
 import ProductCard from '../components/ProductCard';
 import { fetchProducts, selectProducts, selectProductStatus } from '../store/slices/productSlice';
+import BackLink from '../components/BackLink';
 
 export const CATEGORIES = [
   '', 'Smartphones', 'Laptops', 'Tablets', 'Smartwatches',
@@ -113,6 +114,7 @@ export default function Shop() {
 
   return (
     <div className="shop-page">
+      <BackLink to="/">Back to home</BackLink>
       <div className="shop-header">
         <h1>Shop</h1>
         <button type="button" className="btn btn-secondary shop-filter-toggle" onClick={() => setFiltersOpen(true)}>

@@ -6,6 +6,7 @@ import { PackageSearch } from 'lucide-react';
 import Loader from '../components/Loader';
 import { fetchOrders, selectOrders, selectOrderStatus } from '../store/slices/orderSlice';
 import { formatPKR } from '../utils/format';
+import BackLink from '../components/BackLink';
 
 export default function Orders() {
   const dispatch = useDispatch();
@@ -31,6 +32,7 @@ export default function Orders() {
 
   return (
     <div className="orders-page">
+      <BackLink to="/">Back to home</BackLink>
       <h1>Your Orders</h1>
       <div className="orders-table-wrap">
         <table className="orders-table">

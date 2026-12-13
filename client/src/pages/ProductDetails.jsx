@@ -11,6 +11,7 @@ import { addToWishlist, removeFromWishlist, selectIsWishlisted } from '../store/
 import { fetchProductById, selectSelectedProduct, selectProductStatus } from '../store/slices/productSlice';
 import { runProductQuestion, selectZenLoading, selectZenResult } from '../store/slices/aiSlice';
 import { formatPKR } from '../utils/format';
+import BackLink from '../components/BackLink';
 
 export default function ProductDetails() {
   const { id } = useParams();
@@ -62,6 +63,7 @@ export default function ProductDetails() {
 
   return (
     <div className="product-details-page">
+      <BackLink to="/shop">Back to shop</BackLink>
       <div className="product-details-top">
         <img src={product.image} alt={product.name} className="product-details-image" />
 

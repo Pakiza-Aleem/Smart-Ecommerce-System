@@ -1,6 +1,6 @@
 // App.jsx - defines every page route in ZENTRO
-import { useEffect } from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { useEffect, useLayoutEffect } from 'react';
+import { Routes, Route, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
@@ -23,6 +23,25 @@ import { selectUser } from './store/slices/authSlice';
 import { fetchCart, clearCartState } from './store/slices/cartSlice';
 import { fetchWishlist, clearWishlistState } from './store/slices/wishlistSlice';
 
+function ScrollToTop() {
+  const { pathname, hash } = useLocation();
+
+  useLayoutEffect(() => {
+    if (hash) {
+      const target = document.getElementById(hash.slice(1));
+      if (target) {
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+        return;
+      }
+    }
+
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [pathname, hash]);
+
+  return null;
+}
+
 export default function App() {
   const dispatch = useDispatch();
   const user = useSelector(selectUser);
@@ -41,6 +60,7 @@ export default function App() {
 
   return (
     <>
+      <ScrollToTop />
       <Navbar />
       <main className="container">
         <Routes>

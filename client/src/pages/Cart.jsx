@@ -8,6 +8,7 @@ import Loader from '../components/Loader';
 import { fetchCart, updateCartItem, removeFromCart, selectCartItems, selectCartTotal } from '../store/slices/cartSlice';
 import { selectUser } from '../store/slices/authSlice';
 import { formatPKR } from '../utils/format';
+import BackLink from '../components/BackLink';
 
 export default function Cart() {
   const dispatch = useDispatch();
@@ -35,6 +36,7 @@ export default function Cart() {
 
   return (
     <div className="cart-page">
+      <BackLink to="/shop">Continue shopping</BackLink>
       <h1>Your Cart</h1>
 
       <div className="cart-items">

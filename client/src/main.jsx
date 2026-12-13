@@ -12,6 +12,7 @@ import './styles/pages.css';
 import './styles/zen.css';
 import './styles/tokens.css';
 import './styles/theme.css';
+import './styles/navigation.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

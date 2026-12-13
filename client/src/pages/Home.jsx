@@ -38,7 +38,6 @@ export default function Home() {
 
   return (
     <div className="home-page">
-      {/* Hero — compact two-column banner, smaller type/buttons on mobile */}
       <section className="hero">
         <div className="hero-content">
           <p className="eyebrow">Thoughtfully selected technology</p>
@@ -60,7 +59,6 @@ export default function Home() {
             loading="eager"
             decoding="async"
           />
-          <span className="hero-media-tag">Featured / 01</span>
         </div>
       </section>
 

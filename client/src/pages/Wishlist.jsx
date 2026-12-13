@@ -8,6 +8,7 @@ import ProductGrid from '../components/ProductGrid';
 import Loader from '../components/Loader';
 import { fetchWishlist, selectWishlistProducts } from '../store/slices/wishlistSlice';
 import { selectUser } from '../store/slices/authSlice';
+import BackLink from '../components/BackLink';
 
 export default function Wishlist() {
   const dispatch = useDispatch();
@@ -45,6 +46,7 @@ export default function Wishlist() {
 
   return (
     <div className="wishlist-page">
+      <BackLink to="/shop">Back to shop</BackLink>
       <h1>Wishlist</h1>
       <ProductGrid products={products} loading={false} />
     </div>

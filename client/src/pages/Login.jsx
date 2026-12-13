@@ -4,6 +4,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import api from '../services/api';
 import { login } from '../store/slices/authSlice';
+import BackLink from '../components/BackLink';
 
 export default function Login() {
   const navigate = useNavigate();
@@ -26,6 +27,7 @@ export default function Login() {
   return (
     <div className="auth-page">
       <div className="auth-card card">
+        <BackLink to="/">Back to home</BackLink>
         <h1>Welcome back</h1>
         <p className="muted">Log in to your ZENTRO account.</p>
         {error && <p className="error-text">{error}</p>}
