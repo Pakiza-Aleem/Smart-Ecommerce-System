@@ -52,19 +52,18 @@ export default function ProductCard({ product }) {
           aria-label={wishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
           aria-pressed={wishlisted}
         >
-          <Heart size={18} fill={wishlisted ? 'currentColor' : 'none'} />
+          <Heart size={14} fill={wishlisted ? 'currentColor' : 'none'} />
         </button>
       </div>
       <div className="product-card-body">
-        <p className="product-card-brand">{product.brand}</p>
         <h3 className="product-card-name">{product.name}</h3>
-        <p className="product-card-category">{product.category}</p>
-        <div className="product-card-rating product-card-rating--compact">
-          <span className="product-card-rating-value">
-            <Star size={14} fill="currentColor" />
-            <span>{(product.rating || 0).toFixed(1)}</span>
-          </span>
-          <span className="product-card-reviews muted">{product.numReviews || 0} reviews</span>
+        <div
+          className="product-card-rating"
+          aria-label={`${(product.rating || 0).toFixed(1)} out of 5, ${product.numReviews || 0} reviews`}
+        >
+          <Star size={12} fill="currentColor" />
+          <span>{(product.rating || 0).toFixed(1)}</span>
+          <span className="product-card-reviews muted">({product.numReviews || 0})</span>
         </div>
         <div className="product-card-footer">
           <p className="product-price">{formatPKR(product.price)}</p>
@@ -75,7 +74,7 @@ export default function ProductCard({ product }) {
             aria-label="Add to cart"
             disabled={product.stock === 0}
           >
-            <ShoppingCart size={18} />
+            <ShoppingCart size={14} />
           </button>
         </div>
       </div>

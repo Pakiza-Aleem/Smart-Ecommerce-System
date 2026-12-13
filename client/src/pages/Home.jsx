@@ -40,25 +40,13 @@ export default function Home() {
     <div className="home-page">
       <section className="hero">
         <div className="hero-content">
-          <p className="eyebrow">Thoughtfully selected technology</p>
-          <h1>Technology, <span className="highlight">centered on you.</span></h1>
-          <p className="hero-subtext">
-            A considered collection of technology, with a little help from ZEN.
-          </p>
+          <p className="eyebrow hero-eyebrow">Technology, considered</p>
+          <h1>ZEN<span className="hero-title-accent">TRO</span></h1>
+          <p className="hero-subtext">Thoughtful tech. Better everyday.</p>
           <div className="hero-actions">
             <Link to="/shop" className="btn btn-primary">Explore Products</Link>
-            <button type="button" className="btn btn-outline" onClick={handleAskZen}>Ask ZEN</button>
+            <button type="button" className="btn btn-secondary" onClick={handleAskZen}>Ask ZEN</button>
           </div>
-        </div>
-
-        <div className="hero-media">
-          <img
-            src="/images/hero.png"
-            alt="Featured technology"
-            className="hero-image"
-            loading="eager"
-            decoding="async"
-          />
         </div>
       </section>
 
@@ -84,7 +72,6 @@ export default function Home() {
             <div key={cat} className="category-strip">
               <div className="section-heading">
                 <h2>{cat}</h2>
-                <p>Top-rated picks in {cat}, curated for the ZENTRO catalog.</p>
               </div>
               <ProductGrid
                 products={items}
