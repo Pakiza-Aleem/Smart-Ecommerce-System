@@ -2,10 +2,31 @@
 
 import { createSlice } from '@reduxjs/toolkit';
 
-const savedUser = localStorage.getItem('ZENTRO_user');
+function getSavedUser() {
+  const savedUser = localStorage.getItem('ZENTRO_user');
+  const savedToken = localStorage.getItem('ZENTRO_token');
+  if (!savedUser || !savedToken) {
+    localStorage.removeItem('ZENTRO_user');
+    localStorage.removeItem('ZENTRO_token');
+    return null;
+  }
+
+  try {
+    const user = JSON.parse(savedUser);
+    if (!user || typeof user !== 'object' || !(user.id || user._id)) {
+      throw new TypeError('Saved user is invalid');
+    }
+    return user;
+  } catch (error) {
+    console.error('Could not restore the saved user session:', error);
+    localStorage.removeItem('ZENTRO_user');
+    localStorage.removeItem('ZENTRO_token');
+    return null;
+  }
+}
 
 const initialState = {
-  user: savedUser ? JSON.parse(savedUser) : null,
+  user: getSavedUser(),
 };
 
 const authSlice = createSlice({

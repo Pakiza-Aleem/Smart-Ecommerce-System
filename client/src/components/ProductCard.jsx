@@ -1,4 +1,5 @@
 // components/ProductCard.jsx - one product tile, used on Home/Shop/AI results
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { Heart, ShoppingCart, Star } from 'lucide-react';
@@ -17,15 +18,35 @@ export default function ProductCard({ product }) {
   const dispatch = useDispatch();
   const user = useSelector(selectUser);
   const wishlisted = useSelector(selectIsWishlisted(product._id));
+  const [addingToCart, setAddingToCart] = useState(false);
 
-  function handleAddToCart(e) {
+  async function handleAddToCart(e) {
     e.preventDefault(); // don't follow the <Link> when clicking the button
     e.stopPropagation();
     if (!user) {
-      dispatch(showNotification({ message: 'Sign in to add products to your cart.', type: 'info' }));
+      dispatch(showNotification({
+        message: 'Sign in to add products to your cart.',
+        type: 'info',
+        actionLabel: 'Sign in',
+        actionTo: '/login',
+        actionState: { from: '/cart' },
+      }));
       return;
     }
-    dispatch(addToCart({ productId: product._id, quantity: 1 }));
+
+    setAddingToCart(true);
+    try {
+      await dispatch(addToCart({ productId: product._id, quantity: 1 })).unwrap();
+      dispatch(showNotification({ message: 'Added to your cart.' }));
+    } catch (error) {
+      if (!localStorage.getItem('ZENTRO_token')) return;
+      dispatch(showNotification({
+        message: typeof error === 'string' ? error : error.message || 'Could not add this product to your cart.',
+        type: 'error',
+      }));
+    } finally {
+      setAddingToCart(false);
+    }
   }
 
   async function handleToggleWishlist(e) {
@@ -45,8 +66,9 @@ export default function ProductCard({ product }) {
         }));
       }
     } catch (error) {
+      if (!localStorage.getItem('ZENTRO_token')) return;
       dispatch(showNotification({
-        message: error.message || 'Could not update your wishlist.',
+        message: typeof error === 'string' ? error : error.message || 'Could not update your wishlist.',
         type: 'error',
       }));
     }
@@ -92,7 +114,7 @@ export default function ProductCard({ product }) {
             className="icon-btn cart-btn"
             onClick={handleAddToCart}
             aria-label="Add to cart"
-            disabled={product.stock === 0}
+            disabled={product.stock === 0 || addingToCart}
           >
             <ShoppingCart size={14} />
           </button>

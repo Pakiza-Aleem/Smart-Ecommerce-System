@@ -1,9 +1,10 @@
 // pages/Checkout.jsx - one simple form, Cash on Delivery only
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchCart, selectCartTotal, selectCartItems } from '../store/slices/cartSlice';
 import { createOrder } from '../store/slices/orderSlice';
+import { selectUser } from '../store/slices/authSlice';
 import { formatPKR } from '../utils/format';
 import BackLink from '../components/BackLink';
 
@@ -12,12 +13,24 @@ export default function Checkout() {
   const dispatch = useDispatch();
   const total = useSelector(selectCartTotal);
   const items = useSelector(selectCartItems);
+  const user = useSelector(selectUser);
   const [form, setForm] = useState({ fullName: '', address: '', city: '', phone: '' });
   const [placing, setPlacing] = useState(false);
   const [error, setError] = useState('');
 
   function handleChange(e) {
     setForm({ ...form, [e.target.name]: e.target.value });
+  }
+
+  if (!user) {
+    return (
+      <div className="empty-state">
+        <h1>Sign in to checkout</h1>
+        <p>Sign in to review your cart and place your order.</p>
+        <Link to="/login" state={{ from: '/checkout' }} className="btn btn-primary">Sign in</Link>
+        <Link to="/cart" className="btn btn-secondary">Back to cart</Link>
+      </div>
+    );
   }
 
   async function handleSubmit(e) {

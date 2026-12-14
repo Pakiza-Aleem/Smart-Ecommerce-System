@@ -3,24 +3,44 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import api from '../../services/api';
 
-export const fetchCart = createAsyncThunk('cart/fetch', async () => {
-  const { data } = await api.get('/cart');
-  return data;
+function getErrorMessage(error, fallback) {
+  return error.response?.data?.message || fallback;
+}
+
+export const fetchCart = createAsyncThunk('cart/fetch', async (_, { rejectWithValue }) => {
+  try {
+    const { data } = await api.get('/cart');
+    return data;
+  } catch (error) {
+    return rejectWithValue(getErrorMessage(error, 'Could not load your cart.'));
+  }
 });
 
-export const addToCart = createAsyncThunk('cart/add', async ({ productId, quantity = 1 }) => {
-  const { data } = await api.post('/cart', { productId, quantity });
-  return data;
+export const addToCart = createAsyncThunk('cart/add', async ({ productId, quantity = 1 }, { rejectWithValue }) => {
+  try {
+    const { data } = await api.post('/cart', { productId, quantity });
+    return data;
+  } catch (error) {
+    return rejectWithValue(getErrorMessage(error, 'Could not add this product to your cart.'));
+  }
 });
 
-export const updateCartItem = createAsyncThunk('cart/update', async ({ productId, quantity }) => {
-  const { data } = await api.put(`/cart/${productId}`, { quantity });
-  return data;
+export const updateCartItem = createAsyncThunk('cart/update', async ({ productId, quantity }, { rejectWithValue }) => {
+  try {
+    const { data } = await api.put(`/cart/${productId}`, { quantity });
+    return data;
+  } catch (error) {
+    return rejectWithValue(getErrorMessage(error, 'Could not update your cart.'));
+  }
 });
 
-export const removeFromCart = createAsyncThunk('cart/remove', async (productId) => {
-  const { data } = await api.delete(`/cart/${productId}`);
-  return data;
+export const removeFromCart = createAsyncThunk('cart/remove', async (productId, { rejectWithValue }) => {
+  try {
+    const { data } = await api.delete(`/cart/${productId}`);
+    return data;
+  } catch (error) {
+    return rejectWithValue(getErrorMessage(error, 'Could not remove this item.'));
+  }
 });
 
 const initialState = {
@@ -60,7 +80,7 @@ const cartSlice = createSlice({
         (action) => action.type.startsWith('cart/') && action.type.endsWith('/rejected'),
         (state, action) => {
           state.status = 'failed';
-          state.error = action.error.message;
+          state.error = action.payload || action.error.message;
         }
       );
   },

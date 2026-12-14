@@ -5,22 +5,27 @@ const User = require('../models/User');
 
 // protect: blocks the request unless a valid JWT is sent
 async function protect(req, res, next) {
+  const header = req.headers.authorization; // expected format: "Bearer <token>"
+  if (!header || !header.startsWith('Bearer ')) {
+    return res.status(401).json({ message: 'Not authorized, no token' });
+  }
+
+  let decoded;
   try {
-    const header = req.headers.authorization; // expected format: "Bearer <token>"
-    if (!header || !header.startsWith('Bearer ')) {
-      return res.status(401).json({ message: 'Not authorized, no token' });
-    }
+    const token = header.slice('Bearer '.length).trim();
+    decoded = jwt.verify(token, process.env.JWT_SECRET); // throws if invalid/expired
+  } catch {
+    return res.status(401).json({ message: 'Not authorized, token failed' });
+  }
 
-    const token = header.split(' ')[1];
-    const decoded = jwt.verify(token, process.env.JWT_SECRET); // throws if invalid/expired
-
+  try {
     const user = await User.findById(decoded.id).select('-password'); // never send the hash back
     if (!user) return res.status(401).json({ message: 'User no longer exists' });
 
     req.user = user; // now every controller after this can read req.user
-    next();
+    return next();
   } catch (err) {
-    res.status(401).json({ message: 'Not authorized, token failed' });
+    return next(err); // database failures are server errors, not invalid credentials
   }
 }
 

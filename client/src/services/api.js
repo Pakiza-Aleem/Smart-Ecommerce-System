@@ -12,4 +12,24 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const requestUrl = error.config?.url || '';
+    const isPublicAuthRequest = /^\/?auth\/(login|register)/.test(requestUrl);
+
+    if (
+      error.response?.status === 401 &&
+      !isPublicAuthRequest &&
+      (localStorage.getItem('ZENTRO_token') || localStorage.getItem('ZENTRO_user'))
+    ) {
+      localStorage.removeItem('ZENTRO_token');
+      localStorage.removeItem('ZENTRO_user');
+      window.dispatchEvent(new Event('zentro:session-expired'));
+    }
+
+    return Promise.reject(error);
+  }
+);
+
 export default api;

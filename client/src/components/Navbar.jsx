@@ -5,6 +5,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Menu, X, ShoppingCart, Heart, User } from 'lucide-react';
 import { selectUser, selectIsAdmin, logout } from '../store/slices/authSlice';
 import { selectCartCount } from '../store/slices/cartSlice';
+import { showNotification } from '../store/slices/notificationSlice';
 
 export default function Navbar() {
   const dispatch = useDispatch();
@@ -21,6 +22,7 @@ export default function Navbar() {
 
   function handleLogout() {
     dispatch(logout());
+    dispatch(showNotification({ message: 'You have signed out.', type: 'info' }));
   }
 
   return (

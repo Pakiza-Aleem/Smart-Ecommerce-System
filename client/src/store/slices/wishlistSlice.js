@@ -24,43 +24,59 @@ function saveGuestWishlist(products) {
   localStorage.setItem(GUEST_WISHLIST_KEY, JSON.stringify(products));
 }
 
-export const fetchWishlist = createAsyncThunk('wishlist/fetch', async () => {
-  const guestProducts = readGuestWishlist();
-  for (const product of guestProducts) {
-    await api.post('/wishlist', { productId: product._id });
-  }
+function getErrorMessage(error, fallback) {
+  return error.response?.data?.message || fallback;
+}
 
-  const { data } = await api.get('/wishlist');
-  if (guestProducts.length) localStorage.removeItem(GUEST_WISHLIST_KEY);
-  return data;
+export const fetchWishlist = createAsyncThunk('wishlist/fetch', async (_, { rejectWithValue }) => {
+  try {
+    const guestProducts = readGuestWishlist();
+    for (const product of guestProducts) {
+      await api.post('/wishlist', { productId: product._id });
+    }
+
+    const { data } = await api.get('/wishlist');
+    if (guestProducts.length) localStorage.removeItem(GUEST_WISHLIST_KEY);
+    return data;
+  } catch (error) {
+    return rejectWithValue(getErrorMessage(error, 'Could not load your wishlist.'));
+  }
 });
 
-export const addToWishlist = createAsyncThunk('wishlist/add', async (product, { getState }) => {
-  if (!product?._id) throw new Error('A product is required to add it to the wishlist');
+export const addToWishlist = createAsyncThunk('wishlist/add', async (product, { getState, rejectWithValue }) => {
+  if (!product?._id) return rejectWithValue('A product is required to add it to the wishlist.');
 
-  if (getState().auth.user) {
-    const { data } = await api.post('/wishlist', { productId: product._id });
-    return data;
+  try {
+    if (getState().auth.user) {
+      const { data } = await api.post('/wishlist', { productId: product._id });
+      return data;
+    }
+
+    const guestProducts = readGuestWishlist();
+    const products = [
+      product,
+      ...guestProducts.filter((savedProduct) => savedProduct._id !== product._id),
+    ];
+    saveGuestWishlist(products);
+    return { products };
+  } catch (error) {
+    return rejectWithValue(getErrorMessage(error, 'Could not update your wishlist.'));
   }
-
-  const guestProducts = readGuestWishlist();
-  const products = [
-    product,
-    ...guestProducts.filter((savedProduct) => savedProduct._id !== product._id),
-  ];
-  saveGuestWishlist(products);
-  return { products };
 });
 
-export const removeFromWishlist = createAsyncThunk('wishlist/remove', async (productId, { getState }) => {
-  if (getState().auth.user) {
-    const { data } = await api.delete(`/wishlist/${productId}`);
-    return data;
-  }
+export const removeFromWishlist = createAsyncThunk('wishlist/remove', async (productId, { getState, rejectWithValue }) => {
+  try {
+    if (getState().auth.user) {
+      const { data } = await api.delete(`/wishlist/${productId}`);
+      return data;
+    }
 
-  const products = readGuestWishlist().filter((product) => product._id !== productId);
-  saveGuestWishlist(products);
-  return { products };
+    const products = readGuestWishlist().filter((product) => product._id !== productId);
+    saveGuestWishlist(products);
+    return { products };
+  } catch (error) {
+    return rejectWithValue(getErrorMessage(error, 'Could not update your wishlist.'));
+  }
 });
 
 const initialState = {
@@ -98,7 +114,7 @@ const wishlistSlice = createSlice({
         (action) => action.type.startsWith('wishlist/') && action.type.endsWith('/rejected'),
         (state, action) => {
           state.status = 'failed';
-          state.error = action.error.message;
+          state.error = action.payload || action.error.message;
         }
       );
   },

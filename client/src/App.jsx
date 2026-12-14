@@ -20,7 +20,7 @@ import Register from './pages/Register';
 import Admin from './pages/Admin';
 import Support from './pages/Support';
 
-import { selectUser } from './store/slices/authSlice';
+import { logout, selectUser } from './store/slices/authSlice';
 import { fetchCart, clearCartState } from './store/slices/cartSlice';
 import { fetchWishlist, clearWishlistState } from './store/slices/wishlistSlice';
 import { showNotification } from './store/slices/notificationSlice';
@@ -46,6 +46,7 @@ function ScrollToTop() {
 
 export default function App() {
   const dispatch = useDispatch();
+  const location = useLocation();
   const user = useSelector(selectUser);
 
   // Keep cart + wishlist in sync with who's logged in - this is the Redux
@@ -56,16 +57,34 @@ export default function App() {
       dispatch(fetchWishlist())
         .unwrap()
         .catch((error) => {
-          dispatch(showNotification({
-            message: error.message || 'Could not load your wishlist.',
-            type: 'error',
-          }));
+          if (localStorage.getItem('ZENTRO_token')) {
+            dispatch(showNotification({
+              message: typeof error === 'string' ? error : error?.message || 'Could not load your wishlist.',
+              type: 'error',
+            }));
+          }
         });
     } else {
       dispatch(clearCartState());
       dispatch(clearWishlistState());
     }
   }, [user, dispatch]);
+
+  useEffect(() => {
+    function handleSessionExpired() {
+      dispatch(logout());
+      dispatch(showNotification({
+        message: 'Your session expired. Please sign in again.',
+        type: 'info',
+        actionLabel: 'Sign in',
+        actionTo: '/login',
+        actionState: { from: location },
+      }));
+    }
+
+    window.addEventListener('zentro:session-expired', handleSessionExpired);
+    return () => window.removeEventListener('zentro:session-expired', handleSessionExpired);
+  }, [dispatch, location]);
 
   return (
     <>

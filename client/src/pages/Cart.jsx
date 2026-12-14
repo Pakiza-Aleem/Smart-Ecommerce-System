@@ -16,12 +16,38 @@ export default function Cart() {
   const items = useSelector(selectCartItems);
   const total = useSelector(selectCartTotal);
   const status = useSelector((state) => state.cart.status);
+  const error = useSelector((state) => state.cart.error);
 
   useEffect(() => {
     if (user) dispatch(fetchCart());
   }, [user, dispatch]);
 
   if (status === 'loading' && items.length === 0) return <Loader />;
+
+  if (!user) {
+    return (
+      <div className="empty-state">
+        <ShoppingBag size={40} />
+        <h2>Sign in to view your cart</h2>
+        <p>Your cart is linked to your account. Sign in to manage items and checkout.</p>
+        <Link to="/login" state={{ from: '/cart' }} className="btn btn-primary">Sign in</Link>
+        <Link to="/shop" className="btn btn-secondary">Continue shopping</Link>
+      </div>
+    );
+  }
+
+  if (status === 'failed' && items.length === 0) {
+    return (
+      <div className="empty-state" role="alert">
+        <ShoppingBag size={40} />
+        <h2>We couldn’t load your cart</h2>
+        <p>{error || 'Please try again in a moment.'}</p>
+        <button type="button" className="btn btn-primary" onClick={() => dispatch(fetchCart())}>
+          Try again
+        </button>
+      </div>
+    );
+  }
 
   if (items.length === 0) {
     return (
@@ -38,6 +64,14 @@ export default function Cart() {
     <div className="cart-page">
       <BackLink to="/shop">Continue shopping</BackLink>
       <h1>Your Cart</h1>
+      {status === 'failed' && error && (
+        <div className="cart-error-notice" role="alert">
+          <p>{error}</p>
+          <button type="button" className="btn btn-secondary" onClick={() => dispatch(fetchCart())}>
+            Refresh cart
+          </button>
+        </div>
+      )}
 
       <div className="cart-items">
         {items.map((item) => (

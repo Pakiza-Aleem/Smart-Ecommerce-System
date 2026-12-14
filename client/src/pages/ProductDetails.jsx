@@ -61,6 +61,7 @@ export default function ProductDetails() {
       loadProduct(); // refresh so the new review + rating shows up
       dispatch(showNotification({ message: 'Your review was submitted.' }));
     } catch (error) {
+      if (!localStorage.getItem('ZENTRO_token')) return;
       dispatch(showNotification({
         message: error.response?.data?.message || 'Could not submit your review.',
         type: 'error',
@@ -82,8 +83,9 @@ export default function ProductDetails() {
         }));
       }
     } catch (error) {
+      if (user && !localStorage.getItem('ZENTRO_token')) return;
       dispatch(showNotification({
-        message: error.message || 'Could not update your wishlist.',
+        message: typeof error === 'string' ? error : error.message || 'Could not update your wishlist.',
         type: 'error',
       }));
     }
@@ -91,7 +93,13 @@ export default function ProductDetails() {
 
   async function handleAddToCart() {
     if (!user) {
-      dispatch(showNotification({ message: 'Sign in to add products to your cart.', type: 'info' }));
+      dispatch(showNotification({
+        message: 'Sign in to add products to your cart.',
+        type: 'info',
+        actionLabel: 'Sign in',
+        actionTo: '/login',
+        actionState: { from: '/cart' },
+      }));
       return;
     }
 
@@ -99,8 +107,9 @@ export default function ProductDetails() {
       await dispatch(addToCart({ productId: product._id, quantity: 1 })).unwrap();
       dispatch(showNotification({ message: 'Added to your cart.' }));
     } catch (error) {
+      if (!localStorage.getItem('ZENTRO_token')) return;
       dispatch(showNotification({
-        message: error.message || 'Could not add this product to your cart.',
+        message: typeof error === 'string' ? error : error.message || 'Could not add this product to your cart.',
         type: 'error',
       }));
     }
