@@ -8,6 +8,7 @@ import Loader from '../components/Loader';
 import { selectUser } from '../store/slices/authSlice';
 import { addToCart } from '../store/slices/cartSlice';
 import { addToWishlist, removeFromWishlist, selectIsWishlisted } from '../store/slices/wishlistSlice';
+import { showNotification } from '../store/slices/notificationSlice';
 import { fetchProductById, selectSelectedProduct, selectProductStatus } from '../store/slices/productSlice';
 import { runProductQuestion, selectZenLoading, selectZenResult } from '../store/slices/aiSlice';
 import { formatPKR } from '../utils/format';
@@ -49,16 +50,60 @@ export default function ProductDetails() {
 
   async function handleReviewSubmit(e) {
     e.preventDefault();
-    if (!user) return alert('Please log in to leave a review');
-    await api.post(`/products/${id}/reviews`, { rating: reviewRating, comment: reviewComment });
-    setReviewComment('');
-    loadProduct(); // refresh so the new review + rating shows up
+    if (!user) {
+      dispatch(showNotification({ message: 'Sign in to leave a review.', type: 'info' }));
+      return;
+    }
+
+    try {
+      await api.post(`/products/${id}/reviews`, { rating: reviewRating, comment: reviewComment });
+      setReviewComment('');
+      loadProduct(); // refresh so the new review + rating shows up
+      dispatch(showNotification({ message: 'Your review was submitted.' }));
+    } catch (error) {
+      dispatch(showNotification({
+        message: error.response?.data?.message || 'Could not submit your review.',
+        type: 'error',
+      }));
+    }
   }
 
-  function handleToggleWishlist() {
-    if (!user) return alert('Please log in first');
-    if (wishlisted) dispatch(removeFromWishlist(product._id));
-    else dispatch(addToWishlist(product._id));
+  async function handleToggleWishlist() {
+    try {
+      if (wishlisted) {
+        await dispatch(removeFromWishlist(product._id)).unwrap();
+        dispatch(showNotification({ message: 'Removed from your wishlist.' }));
+      } else {
+        await dispatch(addToWishlist(product)).unwrap();
+        dispatch(showNotification({
+          message: user
+            ? 'Added to your wishlist.'
+            : 'Saved to your wishlist on this device.',
+        }));
+      }
+    } catch (error) {
+      dispatch(showNotification({
+        message: error.message || 'Could not update your wishlist.',
+        type: 'error',
+      }));
+    }
+  }
+
+  async function handleAddToCart() {
+    if (!user) {
+      dispatch(showNotification({ message: 'Sign in to add products to your cart.', type: 'info' }));
+      return;
+    }
+
+    try {
+      await dispatch(addToCart({ productId: product._id, quantity: 1 })).unwrap();
+      dispatch(showNotification({ message: 'Added to your cart.' }));
+    } catch (error) {
+      dispatch(showNotification({
+        message: error.message || 'Could not add this product to your cart.',
+        type: 'error',
+      }));
+    }
   }
 
   return (
@@ -97,10 +142,7 @@ export default function ProductDetails() {
               type="button"
               className="btn btn-primary"
               disabled={product.stock === 0}
-              onClick={() => {
-                if (!user) return alert('Please log in first');
-                dispatch(addToCart({ productId: product._id, quantity: 1 }));
-              }}
+              onClick={handleAddToCart}
             >
               Add to Cart
             </button>

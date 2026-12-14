@@ -2,26 +2,47 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { Sparkles, ShieldCheck, Search, BadgeCheck } from 'lucide-react';
+import {
+  Camera,
+  Cable,
+  HardDrive,
+  House,
+  Laptop,
+  Package,
+  Router,
+  Smartphone,
+  Tablet,
+  Watch,
+} from 'lucide-react';
 import ProductGrid from '../components/ProductGrid';
-import { fetchProducts, selectProducts, selectProductStatus } from '../store/slices/productSlice';
+import {
+  fetchProducts,
+  selectProducts,
+  selectProductError,
+  selectProductStatus,
+} from '../store/slices/productSlice';
 import { openZenPanel, setActiveOperation } from '../store/slices/aiSlice';
 import { CATEGORIES } from './Shop';
 
 const FEATURED_CATEGORIES = CATEGORIES.filter(Boolean);
 const PREVIEW_PER_CATEGORY = 4;
-
-const WHY_ZENTRO = [
-  { icon: Search, title: 'Smart Discovery', text: 'Describe what you need in plain language and ZEN finds it.' },
-  { icon: BadgeCheck, title: 'Curated Technology', text: 'A focused catalog of real, comparable technology products.' },
-  { icon: ShieldCheck, title: 'Transparent Product Information', text: 'Clear specifications and honest stock information, always.' },
-  { icon: Sparkles, title: 'AI-Assisted Shopping', text: 'Compare, ask questions, and get recommendations from ZEN.' },
-];
+const CATEGORY_ICONS = {
+  Smartphones: Smartphone,
+  Laptops: Laptop,
+  Tablets: Tablet,
+  Smartwatches: Watch,
+  Cameras: Camera,
+  'Smart Home': House,
+  Networking: Router,
+  Storage: HardDrive,
+  Accessories: Cable,
+};
 
 export default function Home() {
   const dispatch = useDispatch();
   const products = useSelector(selectProducts);
   const status = useSelector(selectProductStatus);
+  const productError = useSelector(selectProductError);
 
   useEffect(() => {
     dispatch(fetchProducts({ sort: 'rating' }));
@@ -54,18 +75,60 @@ export default function Home() {
       <section id="categories">
         <div className="section-heading">
           <h2>Categories</h2>
-          <p>Browse the ZENTRO catalog by category.</p>
         </div>
         <div className="category-row">
-          {FEATURED_CATEGORIES.map((c) => (
-            <Link key={c} to={`/shop?category=${encodeURIComponent(c)}`} className="category-pill">{c}</Link>
-          ))}
+          {FEATURED_CATEGORIES.map((c) => {
+            const CategoryIcon = CATEGORY_ICONS[c] || Package;
+            const categoryProduct = products.find((p) => p.category === c && p.image);
+            const label = c === 'Smartwatches' ? 'Watches' : c;
+
+            return (
+              <Link
+                key={c}
+                to={`/shop?category=${encodeURIComponent(c)}`}
+                className="category-pill"
+                aria-label={c}
+              >
+                <span className="category-pill-thumb" aria-hidden="true">
+                  {categoryProduct ? (
+                    <img src={categoryProduct.image} alt="" loading="lazy" />
+                  ) : (
+                    <CategoryIcon size={16} />
+                  )}
+                </span>
+                <span className="category-pill-label">{label}</span>
+              </Link>
+            );
+          })}
         </div>
       </section>
 
       {/* Category-wise featured strips — swipeable on mobile, grid on desktop */}
-      <section>
-        {FEATURED_CATEGORIES.map((cat) => {
+      <section aria-live="polite">
+        {products.length === 0 && (status === 'idle' || status === 'loading') && (
+          <div className="home-products-state" role="status">
+            <span className="home-products-spinner" aria-hidden="true" />
+            <p>Loading featured products...</p>
+          </div>
+        )}
+        {products.length === 0 && status === 'failed' && (
+          <div className="home-products-state" role="alert">
+            <p>{productError || 'Products could not be loaded.'}</p>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => dispatch(fetchProducts({ sort: 'rating' }))}
+            >
+              Try again
+            </button>
+          </div>
+        )}
+        {products.length === 0 && status === 'succeeded' && (
+          <div className="home-products-state">
+            <p>No featured products are available right now.</p>
+          </div>
+        )}
+        {products.length > 0 && FEATURED_CATEGORIES.map((cat) => {
           const items = byCategory(cat);
           if (items.length === 0) return null;
           return (
@@ -84,29 +147,6 @@ export default function Home() {
         })}
       </section>
 
-      {/* Meet ZEN */}
-      <section className="meet-zen-section" id="ask-zen">
-        <div className="meet-zen-icon"><Sparkles size={28} /></div>
-        <h2>Meet ZEN</h2>
-        <p>Your intelligent shopping assistant for finding, comparing and understanding technology.</p>
-        <button type="button" className="btn btn-primary" onClick={handleAskZen}>Ask ZEN</button>
-      </section>
-
-      {/* Why ZENTRO */}
-      <section>
-        <div className="section-heading">
-          <h2>Why ZENTRO</h2>
-        </div>
-        <div className="why-grid why-grid--scroll">
-          {WHY_ZENTRO.map(({ icon: Icon, title, text }) => (
-            <div className="why-card card" key={title}>
-              <Icon size={22} />
-              <h3>{title}</h3>
-              <p className="muted">{text}</p>
-            </div>
-          ))}
-        </div>
-      </section>
     </div>
   );
 }

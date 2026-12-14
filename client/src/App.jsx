@@ -5,6 +5,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ZenWidget from './components/ZenWidget';
+import NotificationToast from './components/NotificationToast';
 import AdminRoute from './components/AdminRoute';
 
 import Home from './pages/Home';
@@ -22,6 +23,7 @@ import Support from './pages/Support';
 import { selectUser } from './store/slices/authSlice';
 import { fetchCart, clearCartState } from './store/slices/cartSlice';
 import { fetchWishlist, clearWishlistState } from './store/slices/wishlistSlice';
+import { showNotification } from './store/slices/notificationSlice';
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
@@ -51,7 +53,14 @@ export default function App() {
   useEffect(() => {
     if (user) {
       dispatch(fetchCart());
-      dispatch(fetchWishlist());
+      dispatch(fetchWishlist())
+        .unwrap()
+        .catch((error) => {
+          dispatch(showNotification({
+            message: error.message || 'Could not load your wishlist.',
+            type: 'error',
+          }));
+        });
     } else {
       dispatch(clearCartState());
       dispatch(clearWishlistState());
@@ -86,6 +95,7 @@ export default function App() {
       </main>
       <Footer />
       <ZenWidget />
+      <NotificationToast />
     </>
   );
 }

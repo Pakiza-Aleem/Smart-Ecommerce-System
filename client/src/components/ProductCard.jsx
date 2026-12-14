@@ -5,6 +5,7 @@ import { Heart, ShoppingCart, Star } from 'lucide-react';
 import { selectUser } from '../store/slices/authSlice';
 import { addToCart } from '../store/slices/cartSlice';
 import { addToWishlist, removeFromWishlist, selectIsWishlisted } from '../store/slices/wishlistSlice';
+import { showNotification } from '../store/slices/notificationSlice';
 import { formatPKR } from '../utils/format';
 
 // On-theme fallback shown when a product has no image: a clean graphite
@@ -20,16 +21,35 @@ export default function ProductCard({ product }) {
   function handleAddToCart(e) {
     e.preventDefault(); // don't follow the <Link> when clicking the button
     e.stopPropagation();
-    if (!user) return alert('Please log in first');
+    if (!user) {
+      dispatch(showNotification({ message: 'Sign in to add products to your cart.', type: 'info' }));
+      return;
+    }
     dispatch(addToCart({ productId: product._id, quantity: 1 }));
   }
 
-  function handleToggleWishlist(e) {
+  async function handleToggleWishlist(e) {
     e.preventDefault();
     e.stopPropagation();
-    if (!user) return alert('Please log in first');
-    if (wishlisted) dispatch(removeFromWishlist(product._id));
-    else dispatch(addToWishlist(product._id));
+    try {
+      if (wishlisted) {
+        await dispatch(removeFromWishlist(product._id)).unwrap();
+        dispatch(showNotification({ message: 'Removed from your wishlist.' }));
+      } else {
+        await dispatch(addToWishlist(product)).unwrap();
+        dispatch(showNotification({
+          message: user
+            ? 'Added to your wishlist.'
+            : 'Saved to your wishlist on this device.',
+          type: 'success',
+        }));
+      }
+    } catch (error) {
+      dispatch(showNotification({
+        message: error.message || 'Could not update your wishlist.',
+        type: 'error',
+      }));
+    }
   }
 
   return (

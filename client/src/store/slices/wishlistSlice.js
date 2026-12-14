@@ -3,23 +3,68 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import api from '../../services/api';
 
+const GUEST_WISHLIST_KEY = 'ZENTRO_guest_wishlist';
+
+function readGuestWishlist() {
+  const savedWishlist = localStorage.getItem(GUEST_WISHLIST_KEY);
+  if (!savedWishlist) return [];
+
+  try {
+    const products = JSON.parse(savedWishlist);
+    if (!Array.isArray(products)) throw new TypeError('Expected a product list');
+    return products.filter((product) => product && typeof product._id === 'string');
+  } catch (error) {
+    console.error('Could not read the saved guest wishlist:', error);
+    localStorage.removeItem(GUEST_WISHLIST_KEY);
+    return [];
+  }
+}
+
+function saveGuestWishlist(products) {
+  localStorage.setItem(GUEST_WISHLIST_KEY, JSON.stringify(products));
+}
+
 export const fetchWishlist = createAsyncThunk('wishlist/fetch', async () => {
+  const guestProducts = readGuestWishlist();
+  for (const product of guestProducts) {
+    await api.post('/wishlist', { productId: product._id });
+  }
+
   const { data } = await api.get('/wishlist');
+  if (guestProducts.length) localStorage.removeItem(GUEST_WISHLIST_KEY);
   return data;
 });
 
-export const addToWishlist = createAsyncThunk('wishlist/add', async (productId) => {
-  const { data } = await api.post('/wishlist', { productId });
-  return data;
+export const addToWishlist = createAsyncThunk('wishlist/add', async (product, { getState }) => {
+  if (!product?._id) throw new Error('A product is required to add it to the wishlist');
+
+  if (getState().auth.user) {
+    const { data } = await api.post('/wishlist', { productId: product._id });
+    return data;
+  }
+
+  const guestProducts = readGuestWishlist();
+  const products = [
+    product,
+    ...guestProducts.filter((savedProduct) => savedProduct._id !== product._id),
+  ];
+  saveGuestWishlist(products);
+  return { products };
 });
 
-export const removeFromWishlist = createAsyncThunk('wishlist/remove', async (productId) => {
-  const { data } = await api.delete(`/wishlist/${productId}`);
-  return data;
+export const removeFromWishlist = createAsyncThunk('wishlist/remove', async (productId, { getState }) => {
+  if (getState().auth.user) {
+    const { data } = await api.delete(`/wishlist/${productId}`);
+    return data;
+  }
+
+  const products = readGuestWishlist().filter((product) => product._id !== productId);
+  saveGuestWishlist(products);
+  return { products };
 });
 
 const initialState = {
-  products: [],
+  products: readGuestWishlist(),
   status: 'idle',
   error: null,
 };
@@ -29,7 +74,9 @@ const wishlistSlice = createSlice({
   initialState,
   reducers: {
     clearWishlistState(state) {
-      state.products = [];
+      state.products = readGuestWishlist();
+      state.status = 'idle';
+      state.error = null;
     },
   },
   extraReducers: (builder) => {

@@ -8,6 +8,7 @@ import SearchBar from '../components/SearchBar';
 import ProductGrid from '../components/ProductGrid';
 import ProductCard from '../components/ProductCard';
 import { fetchProducts, selectProducts, selectProductStatus } from '../store/slices/productSlice';
+import { showNotification } from '../store/slices/notificationSlice';
 import BackLink from '../components/BackLink';
 
 export const CATEGORIES = [
@@ -69,8 +70,11 @@ export default function Shop() {
     try {
       const { data } = await api.post('/ai/compare', { productIds: selectedIds });
       setComparison(data);
-    } catch {
-      alert('Could not compare products right now');
+    } catch (error) {
+      dispatch(showNotification({
+        message: error.response?.data?.message || 'Could not compare products right now.',
+        type: 'error',
+      }));
     } finally {
       setComparing(false);
     }

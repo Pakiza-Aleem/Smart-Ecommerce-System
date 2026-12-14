@@ -1,5 +1,4 @@
-// pages/Wishlist.jsx - backed by the server-side wishlist (Wishlist model),
-// state shared via wishlistSlice.
+// pages/Wishlist.jsx - server-backed for signed-in users and locally saved for guests.
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
@@ -20,26 +19,20 @@ export default function Wishlist() {
     if (user) dispatch(fetchWishlist());
   }, [user, dispatch]);
 
-  if (!user) {
-    return (
-      <div className="empty-state">
-        <Heart size={40} />
-        <h2>Log in to see your wishlist</h2>
-        <p>Save products you like and find them here later.</p>
-        <Link to="/login" className="btn btn-primary">Login</Link>
-      </div>
-    );
-  }
-
   if (status === 'loading' && products.length === 0) return <Loader />;
 
   if (products.length === 0) {
     return (
-      <div className="empty-state">
+      <div className="empty-state wishlist-empty-state">
         <Heart size={40} />
         <h2>Your wishlist is empty</h2>
-        <p>Tap the heart on any product to save it here.</p>
+        <p>
+          {user
+            ? 'Tap the heart on any product to save it here.'
+            : 'Add products here, then sign in to access your wishlist anywhere.'}
+        </p>
         <Link to="/shop" className="btn btn-primary">Browse the Shop</Link>
+        {!user && <Link to="/login" className="btn btn-secondary">Sign in</Link>}
       </div>
     );
   }
@@ -47,7 +40,13 @@ export default function Wishlist() {
   return (
     <div className="wishlist-page">
       <BackLink to="/shop">Back to shop</BackLink>
-      <h1>Wishlist</h1>
+      <div className="wishlist-heading">
+        <div>
+          <h1>Wishlist</h1>
+          {!user && <p className="muted">Saved on this device. Sign in to access your wishlist anywhere.</p>}
+        </div>
+        {!user && <Link to="/login" className="btn btn-secondary">Sign in</Link>}
+      </div>
       <ProductGrid products={products} loading={false} />
     </div>
   );

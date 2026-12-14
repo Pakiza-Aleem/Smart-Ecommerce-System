@@ -69,5 +69,6 @@ export const selectProducts = (state) => state.products.items;
 export const selectSelectedProduct = (state) => state.products.selected;
 export const selectProductFilters = (state) => state.products.filters;
 export const selectProductStatus = (state) => state.products.status;
+export const selectProductError = (state) => state.products.error;
 
 export default productSlice.reducer;
